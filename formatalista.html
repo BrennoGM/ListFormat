@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de Lista de Cartas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1e1e;
+      color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #2c2c2c;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      color: #f5f5f5;
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      padding: 10px;
+      border: 1px solid #555;
+      border-radius: 8px;
+      resize: none;
+      font-family: monospace;
+      margin-bottom: 15px;
+      background: #1e1e1e;
+      color: #f5f5f5;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #4a90e2;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #357ab7;
+    }
+
+    .secondary { background: #6c757d; }
+    .secondary:hover { background: #545b62; }
+
+    .success { background: #28a745; }
+    .success:hover { background: #1e7e34; }
+
+    .danger { background: #dc3545; }
+    .danger:hover { background: #a71d2a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Conversor de Lista de Cartas - One Piece TCG</h1>
+
+    <textarea id="input" placeholder="Cole aqui sua lista (ex: 1xOP09-081)"></textarea>
+    
+    <div class="buttons">
+      <button onclick="colar()">📋 Colar</button>
+      <button class="success" onclick="converter()">🔄 Converter</button>
+      <button class="danger" onclick="limpar()">🗑️ Limpar</button>
+    </div>
+
+    <textarea id="output" placeholder="Lista convertida aparecerá aqui... (ex: 1 (OP09-081))" readonly></textarea>
+    
+    <div class="buttons">
+      <button class="secondary" onclick="copiar()">📄 Copiar</button>
+    </div>
+  </div>
+
+  <script>
+    async function colar() {
+      try {
+        const texto = await navigator.clipboard.readText();
+        document.getElementById("input").value = texto;
+      } catch (err) {
+        // usuário pode colar com CTRL+V se não permitir
+      }
+    }
+
+    function converter() {
+      const input = document.getElementById("input").value.trim();
+      if (!input) return;
+
+      const linhas = input.split("\n");
+      const convertido = linhas.map(linha => {
+        const match = linha.match(/^(\d+)x(.+)$/);
+        if (match) {
+          return `${match[1]} (${match[2]})`;
+        }
+        return linha;
+      }).join("\n");
+
+      document.getElementById("output").value = convertido;
+    }
+
+    function copiar() {
+      const output = document.getElementById("output");
+      if (!output.value) return;
+      navigator.clipboard.writeText(output.value).catch(() => {});
+    }
+
+    function limpar() {
+      document.getElementById("input").value = "";
+      document.getElementById("output").value = "";
+    }
+  </script>
+</body>
+</html>
